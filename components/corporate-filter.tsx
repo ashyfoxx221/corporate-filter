@@ -237,6 +237,17 @@ export function CorporateFilter({ initialViewer }: { initialViewer: AuthViewer }
     }
   }
 
+  const isAuthenticated = initialViewer.isAuthenticated;
+  const isInputDisabled = !isAuthenticated;
+  const translateTooltip = !isAuthenticated
+    ? 'Sign in to use the Corporate Filter'
+    : isTranslating
+      ? 'Translating...'
+      : !inputText.trim()
+        ? 'Enter text to translate'
+        : undefined;
+  const translateDisabled = isInputDisabled || isTranslating || !inputText.trim();
+
   function clearOutput() {
     setTranslatedText(null);
     setError(null);
@@ -438,11 +449,17 @@ export function CorporateFilter({ initialViewer }: { initialViewer: AuthViewer }
                   <Textarea
                     id="input-text"
                     className="min-h-[180px] resize-y text-base leading-relaxed"
-                    placeholder="Type what you're really thinking..."
+                    placeholder={isAuthenticated ? "Type what you're really thinking..." : 'Sign in to use the Corporate Filter'}
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     onKeyDown={handleKeyDown}
+                    disabled={isInputDisabled}
                   />
+                  {!isAuthenticated ? (
+                    <p className="mt-3 text-muted-foreground text-xs">
+                      Authentication required to securely log your translations to your personal history wall.
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -461,19 +478,30 @@ export function CorporateFilter({ initialViewer }: { initialViewer: AuthViewer }
                     <ChevronsUpDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
                   </div>
 
-                  <Button
-                    className="h-10 gap-2 px-6"
-                    disabled={isTranslating || !inputText.trim()}
-                    type="button"
-                    onClick={handleTranslate}
-                  >
-                    {isTranslating ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <Sparkles className="size-4" />
-                    )}
-                    <span>Translate</span>
-                  </Button>
+                  {isAuthenticated ? (
+                    <Button
+                      className="h-10 gap-2 px-6"
+                      disabled={translateDisabled}
+                      title={translateTooltip}
+                      type="button"
+                      onClick={handleTranslate}
+                    >
+                      {isTranslating ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Sparkles className="size-4" />
+                      )}
+                      <span>Filter My Text</span>
+                    </Button>
+                  ) : (
+                    <Link
+                      href="/auth/sign-in"
+                      className="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-foreground px-6 text-sm font-medium text-background shadow-sm transition-colors hover:bg-foreground/90 md:flex-none"
+                    >
+                      <UserRound className="size-4" />
+                      Sign In to Filter Text
+                    </Link>
+                  )}
                 </div>
 
                 {/* Quick tips */}
@@ -640,19 +668,30 @@ export function CorporateFilter({ initialViewer }: { initialViewer: AuthViewer }
               </select>
               <ChevronsUpDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
             </div>
-            <Button
-              className="h-10 gap-2 px-4"
-              disabled={isTranslating || !inputText.trim()}
-              type="button"
-              onClick={handleTranslate}
-            >
-              {isTranslating ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Sparkles className="size-4" />
-              )}
-              <span>Go</span>
-            </Button>
+                {isAuthenticated ? (
+                  <Button
+                    className="h-10 gap-2 px-4"
+                    disabled={translateDisabled}
+                    title={translateTooltip}
+                    type="button"
+                    onClick={handleTranslate}
+                  >
+                    {isTranslating ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Sparkles className="size-4" />
+                    )}
+                    <span>Go</span>
+                  </Button>
+                ) : (
+                  <Link
+                    href="/auth/sign-in"
+                    className="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-foreground px-4 text-sm font-medium text-background shadow-sm transition-colors hover:bg-foreground/90"
+                  >
+                    <UserRound className="size-4" />
+                    Sign In
+                  </Link>
+                )}
           </div>
         </div>
       </section>
